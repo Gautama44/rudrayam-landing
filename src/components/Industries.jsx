@@ -1,40 +1,7 @@
 import React from 'react'
-import './Industries.css'
+import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { industries } from '../data/siteData'
 
-const Industries = () => {
-  const industries = [
-    { name: 'Packaging', icon: '📦', color: '#3B82F6' },
-    { name: 'FMCG', icon: '🛒', color: '#10B981' },
-    { name: 'Chemical', icon: '⚗️', color: '#F59E0B' },
-    { name: 'Pharma', icon: '💊', color: '#8B5CF6' },
-    { name: 'Automotive', icon: '🚗', color: '#EF4444' },
-    { name: 'Medical', icon: '🏥', color: '#06B6D4' },
-    { name: 'Textiles', icon: '🧥', color: '#EC4899' },
-    { name: 'Paper', icon: '📄', color: '#A16207' },
-    { name: 'Electronics', icon: '🔧', color: '#6366F1' },
-  ]
-
-  return (
-    <section id="industries" className="industries">
-      <div className="container">
-        <div className="section-header">
-          <div className="section-label">Industries</div>
-          <h2>Tailored Solutions</h2>
-          <p>Optimized for your manufacturing vertical</p>
-        </div>
-
-        <div className="industries-grid">
-          {industries.map((industry, idx) => (
-            <div key={idx} className="industry-card" style={{ '--card-color': industry.color, '--card-delay': `${idx * 0.05}s` }}>
-              <div className="industry-icon">{industry.icon}</div>
-              <h3>{industry.name}</h3>
-              <p>Specialized workflows for {industry.name.toLowerCase()}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
+const Industries = () => { const { t } = useTranslation(); return <section id="industries" className="industries"><div className="container"><div className="industry-heading"><div><div className="section-label">{t('Industry Explorer')}</div><h2>{t('15 industries.')}<br /><em>{t('One operating context.')}</em></h2></div><div className="industry-heading-copy"><p>{t('Explore governed workflows and manufacturing context, subject to discovery and configuration.')}</p><Link className="text-link" to="/industries/packaging">{t('View flagship vertical')} <span aria-hidden="true">↗</span></Link></div></div><div className="industry-directory">{industries.map((industry, index) => <Link className="industry-row" to={`/industries/${industry.slug}`} key={industry.slug}><span className="industry-number">{String(index + 1).padStart(2, '0')}</span><strong>{t(industry.name)}</strong><span className="industry-summary">{t(industry.summary)}</span><span className="industry-arrow" aria-hidden="true">↗</span></Link>)}</div></div></section> }
 export default Industries

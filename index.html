@@ -7,9 +7,9 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     
     <!-- Primary Meta Tags -->
-    <title>Rudrayam Technologies | Enterprise Digital Manufacturing Intelligence Platform</title>
-    <meta name="title" content="Rudrayam Technologies | Enterprise Digital Manufacturing Intelligence Platform">
-    <meta name="description" content="Rudrayam Technologies enables manufacturers with intelligent digital infrastructure, QR-based production intelligence, real-time analytics, and enterprise automation. Transform your manufacturing operations.">
+    <title>RudrayamX | Manufacturing OS, Company Office and Industrial Intelligence</title>
+    <meta name="title" content="RudrayamX | Manufacturing OS, Company Office and Industrial Intelligence">
+    <meta name="description" content="RUDRAYAMX PRIVATE LIMITED helps manufacturers connect company operations, Packaging MES, quality, inventory, warehouse, traceability, analytics and governed industrial intelligence.">
     <meta name="keywords" content="digital manufacturing, industrial automation, QR production tracking, manufacturing intelligence, enterprise ERP, production analytics, workflow automation, industrial IoT">
     <meta name="author" content="Rudrayam Technologies">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -29,27 +29,27 @@
     <link rel="alternate" hreflang="en" href="https://rudrayam.com/">
     
     <!-- Favicon and Icons -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/favicon.png">
     <link rel="manifest" href="/manifest.webmanifest">
     
     <!-- Open Graph / Facebook Tags -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://rudrayam.com/">
-    <meta property="og:title" content="Rudrayam Technologies | Enterprise Digital Manufacturing">
-    <meta property="og:description" content="Intelligent digital infrastructure for modern industries. QR-based production intelligence, manufacturing automation, real-time analytics, and enterprise solutions.">
-    <meta property="og:image" content="https://rudrayam.com/og-image.jpg">
+    <meta property="og:title" content="RudrayamX | Manufacturing OS, Company Office and Industrial Intelligence">
+    <meta property="og:description" content="One operating system for manufacturing and company operations, with governed intelligence and implementation support.">
+    <meta property="og:image" content="/rudrayam.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:site_name" content="Rudrayam Technologies">
+    <meta property="og:site_name" content="RudrayamX">
     <meta property="og:locale" content="en_US">
     
     <!-- Twitter Card Tags -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://rudrayam.com/">
-    <meta name="twitter:title" content="Rudrayam Technologies | Enterprise Digital Manufacturing">
-    <meta name="twitter:description" content="Building intelligent digital infrastructure for modern industries with QR-based production intelligence and manufacturing automation.">
-    <meta name="twitter:image" content="https://rudrayam.com/twitter-image.jpg">
+    <meta name="twitter:title" content="RudrayamX | Manufacturing OS, Company Office and Industrial Intelligence">
+    <meta name="twitter:description" content="One operating system for manufacturing and company operations, with governed intelligence and implementation support.">
+    <meta name="twitter:image" content="/rudrayam.png">
     <meta name="twitter:creator" content="@rudrayamtech">
     
     <!-- Structured Data / Schema.org -->
@@ -59,7 +59,7 @@
       "@type": "Organization",
       "name": "Rudrayam Technologies",
       "url": "https://rudrayam.com",
-      "logo": "https://rudrayam.com/logo.svg",
+      "logo": "https://rudrayam.com/rudrayam.png",
       "description": "Enterprise digital manufacturing and industrial technology company providing intelligent infrastructure for modern industries.",
       "sameAs": [
         "https://linkedin.com/company/rudrayam-technologies",
@@ -90,21 +90,31 @@
     <!-- Web App Configuration -->
     <meta name="format-detection" content="telephone=no">
     <meta name="format-detection" content="email=no">
+
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('rudrayamx-theme') === 'dark' ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var themeColor = document.querySelector('meta[name="theme-color"]');
+          if (themeColor) themeColor.setAttribute('content', theme === 'dark' ? '#0b1424' : '#1e40af');
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      }());
+    </script>
     
     <!-- Performance Preconnect -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    
-    <!-- DNS Prefetch -->
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-    <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
     
     <!-- React App -->
     <script type="module" src="/src/main.jsx"></script>
 </head>
 <body>
     <!-- Main React App Container -->
-    <div id="root" role="main"></div>
+    <div id="root"></div>
     
     <!-- No-script fallback -->
     <noscript>

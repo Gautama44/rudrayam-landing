@@ -1,145 +1,31 @@
 import React, { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import './Contact.css'
 
+const initial = {
+  inquiryType: 'Book a Discovery', meetingMode: 'Not specified', firstName: '', lastName: '', company: '', email: '', phone: '',
+  country: '', region: '', vertical: '', role: '', plantCount: '1', companySize: '', timeline: '', currentSystems: '', primaryChallenge: '', requestContext: '',
+  modules: [], privacyAcknowledgement: false, humanResponseConsent: false, marketingConsent: false,
+}
+
+const countries = ['India', 'United States', 'United Kingdom', 'Germany', 'France', 'Netherlands', 'United Arab Emirates', 'Saudi Arabia', 'Singapore', 'Australia', 'Canada', 'Japan', 'South Korea', 'Indonesia', 'Brazil']
+const verticals = ['FMCG', 'Packaging', 'Automotive', 'Pharma', 'Medical', 'Food', 'Chemical', 'Steel & Metal', 'Textile', 'Electronics', 'Plastic', 'Paper', 'Rubber', 'Semiconductor', 'Aerospace']
+const modules = ['Production execution', 'Planning', 'Inventory', 'Quality', 'Traceability', 'Maintenance', 'Configured integration discovery']
+
+const FieldError = ({ name, errors, t }) => errors[name] ? <small className="field-error" id={`${name}-error`}>{t(errors[name])}</small> : null
+
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    company: '',
-    message: '',
-  })
-  const [status, setStatus] = useState('')
-
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-  }
-
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    setStatus('pending')
-    
-    setTimeout(() => {
-      setStatus('success')
-      setFormData({ name: '', email: '', company: '', message: '' })
-      setTimeout(() => setStatus(''), 3000)
-    }, 1000)
-  }
-
-  return (
-    <section id="contact" className="contact">
-      <div className="container">
-        <div className="section-header">
-          <div className="section-label">Get Started</div>
-          <h2>Connect With Our Team</h2>
-          <p>Let's transform your manufacturing operations</p>
-        </div>
-
-        <div className="contact-content">
-          <div className="contact-form-wrapper">
-            <form className="contact-form" onSubmit={handleSubmit}>
-              <div className="form-group">
-                <label htmlFor="name">Full Name *</label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                  placeholder="Your name"
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="email">Email Address *</label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                  placeholder="your@company.com"
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="company">Company</label>
-                <input
-                  type="text"
-                  id="company"
-                  name="company"
-                  value={formData.company}
-                  onChange={handleChange}
-                  placeholder="Your company"
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="message">Message *</label>
-                <textarea
-                  id="message"
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  rows="5"
-                  required
-                  placeholder="Tell us about your requirements"
-                ></textarea>
-              </div>
-
-              <button type="submit" className="btn btn-primary btn-lg">
-                Send Message
-              </button>
-
-              {status === 'success' && (
-                <div className="form-success">Message sent successfully! We'll get back to you soon.</div>
-              )}
-              {status === 'pending' && (
-                <div className="form-pending">Sending...</div>
-              )}
-            </form>
-          </div>
-
-          <div className="contact-info">
-            <div className="info-item">
-              <div className="info-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                  <path d="m22 6-10 7L2 6"/>
-                </svg>
-              </div>
-              <h4>Email</h4>
-              <p>contact@rudrayam.com</p>
-            </div>
-
-            <div className="info-item">
-              <div className="info-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="12" cy="12" r="10"/>
-                  <path d="M12 6v6l4 2"/>
-                </svg>
-              </div>
-              <h4>Response Time</h4>
-              <p>24 hours typical</p>
-            </div>
-
-            <div className="info-item">
-              <div className="info-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-                  <circle cx="12" cy="10" r="3"/>
-                </svg>
-              </div>
-              <h4>Headquarters</h4>
-              <p>RudrayamX Private Limited</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
+  const { t } = useTranslation()
+  const [form, setForm] = useState(initial)
+  const [errors, setErrors] = useState({})
+  const [submitted, setSubmitted] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const change = (event) => { const { name, value, type, checked } = event.target; setForm((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value })); setErrors((current) => ({ ...current, [name]: '' })); setSubmitted(false) }
+  const toggleModule = (module) => setForm((current) => ({ ...current, modules: current.modules.includes(module) ? current.modules.filter((item) => item !== module) : [...current.modules, module] }))
+  const describedBy = (name) => errors[name] ? `${name}-error` : undefined
+  const submit = (event) => { event.preventDefault(); const next = {}; if (!form.firstName.trim()) next.firstName = 'First name is required.'; if (!form.lastName.trim()) next.lastName = 'Last name is required.'; if (!form.company.trim()) next.company = 'Company name is required.'; if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = 'Enter a valid business email.'; if (!form.inquiryType) next.inquiryType = 'Choose an inquiry type.'; if (!form.privacyAcknowledgement) next.privacyAcknowledgement = 'Please acknowledge the privacy notice.'; if (!form.humanResponseConsent) next.humanResponseConsent = 'Please consent to a human response.'; setErrors(next); if (!Object.keys(next).length) setSubmitted(true) }
+  const option = (value) => <option key={value}>{t(value)}</option>
+  return <section id="contact" className="contact"><div className="container"><div className="section-header"><div className="section-label">{t('International Manufacturing Discovery')}</div><h2>{t('Discuss Your Manufacturing Digitalization Plan')}</h2><p>{t('Share enough context for a human review. No account, subscription, invoice or payment is created by submitting this form.')}</p></div><div className="contact-content"><div className="contact-form-wrapper"><form className="contact-form" onSubmit={submit} noValidate><div className="form-intro"><h3>{t('Contact Sales / Request Demo')}</h3><p>{t('Complete the fields that help us understand your operating context. Required fields are marked with an asterisk.')}</p></div><div className="form-section"><div className="form-section-title">{t('Inquiry details')}</div><div className="form-grid"><label>{t('Inquiry type *')}<select name="inquiryType" value={form.inquiryType} onChange={change} aria-invalid={Boolean(errors.inquiryType)} aria-describedby={describedBy('inquiryType')}>{['Book a Discovery', 'Request a Demo', 'Packaging MES inquiry', 'Discuss Your Plant / Talk to Manufacturing Specialist', 'Enterprise inquiry'].map(option)}</select><FieldError name="inquiryType" errors={errors} t={t} /></label><label>{t('Preferred meeting mode')}<select name="meetingMode" value={form.meetingMode} onChange={change}>{['Not specified', 'Online discussion', 'Phone discussion', 'Discuss an on-site visit'].map(option)}</select></label></div></div><div className="form-section"><div className="form-section-title">{t('Contact and company')}</div><div className="form-grid"><label>{t('First name *')}<input name="firstName" value={form.firstName} onChange={change} autoComplete="given-name" aria-invalid={Boolean(errors.firstName)} aria-describedby={describedBy('firstName')} /><FieldError name="firstName" errors={errors} t={t} /></label><label>{t('Last name *')}<input name="lastName" value={form.lastName} onChange={change} autoComplete="family-name" aria-invalid={Boolean(errors.lastName)} aria-describedby={describedBy('lastName')} /><FieldError name="lastName" errors={errors} t={t} /></label><label>{t('Company name *')}<input name="company" value={form.company} onChange={change} autoComplete="organization" aria-invalid={Boolean(errors.company)} aria-describedby={describedBy('company')} /><FieldError name="company" errors={errors} t={t} /></label><label>{t('Business email *')}<input type="email" name="email" value={form.email} onChange={change} autoComplete="email" aria-invalid={Boolean(errors.email)} aria-describedby={describedBy('email')} /><FieldError name="email" errors={errors} t={t} /></label><label>{t('Business phone')} <span className="optional-label">{t('Optional')}</span><input type="tel" name="phone" value={form.phone} onChange={change} autoComplete="tel" placeholder={t('+country code')} /></label></div></div><div className="details-section"><button type="button" className="details-toggle" aria-expanded={detailsOpen} aria-controls="business-operational-details" onClick={() => setDetailsOpen((open) => !open)}><span><strong>{t('Business and operational details')}</strong><small id="business-details-help">{t('Add these details for a more relevant discussion.')}</small></span><span className="details-chevron" aria-hidden="true">⌄</span></button>{detailsOpen && <div id="business-operational-details" className="details-panel"><div className="form-section compact-section"><div className="form-section-title">{t('Business context')}</div><div className="form-grid form-grid-three"><label>{t('Country')}<select name="country" value={form.country} onChange={change}><option value="">{t('Select country')}</option>{countries.map(option)}</select></label><label>{t('State / region')}<input name="region" value={form.region} onChange={change} autoComplete="address-level1" /></label><label>{t('Industry vertical')}<select name="vertical" value={form.vertical} onChange={change}><option value="">{t('Select vertical')}</option>{verticals.map(option)}</select></label><label>{t('Role')}<select name="role" value={form.role} onChange={change}><option value="">{t('Select role')}</option>{['Founder / CEO', 'Plant Head', 'Operations Head', 'Production Manager', 'Quality Head', 'Maintenance Head', 'CIO / CTO', 'Procurement'].map(option)}</select></label><label>{t('Plant count')}<input className="plant-count" type="number" min="1" name="plantCount" value={form.plantCount} onChange={change} /></label><label>{t('Company size')}<select name="companySize" value={form.companySize} onChange={change}><option value="">{t('Select company size')}</option>{['Micro', 'Small', 'Medium', 'Large', 'Enterprise', 'Prefer not to say'].map(option)}</select></label><label>{t('Implementation timeline')}<select name="timeline" value={form.timeline} onChange={change}><option value="">{t('Discovery required')}</option>{['0–3 months', '3–6 months', '6–12 months', '12+ months'].map(option)}</select></label></div></div><div className="form-section compact-section"><div className="form-section-title">{t('Operating context')}</div><div className="form-grid form-grid-single"><label>{t('Current systems')}<textarea name="currentSystems" value={form.currentSystems} onChange={change} rows="3" placeholder={t('ERP, MES, quality, warehouse or other systems currently in use')} /></label><label>{t('Primary challenge *')}<textarea name="primaryChallenge" value={form.primaryChallenge} onChange={change} rows="3" placeholder={t('What operational problem should we understand first?')} aria-invalid={Boolean(errors.primaryChallenge)} aria-describedby={describedBy('primaryChallenge')} /><FieldError name="primaryChallenge" errors={errors} t={t} /></label><label>{t('Request context')}<textarea name="requestContext" value={form.requestContext} onChange={change} rows="3" placeholder={t('Anything else that would help us prepare for the conversation')} /></label></div></div><fieldset className="form-section module-fieldset"><legend className="form-section-title">{t('Interested modules')}</legend><div className="module-options">{modules.map((module) => <label className="checkbox-label" key={module}><input type="checkbox" checked={form.modules.includes(module)} onChange={() => toggleModule(module)} /><span>{t(module)}</span></label>)}</div></fieldset></div>}</div><fieldset className="form-section consent-fieldset"><legend className="form-section-title">{t('Acknowledgements and consent')}</legend><div className="checkbox-stack"><label className="checkbox-label required-consent"><input type="checkbox" name="privacyAcknowledgement" checked={form.privacyAcknowledgement} onChange={change} aria-invalid={Boolean(errors.privacyAcknowledgement)} aria-describedby={describedBy('privacyAcknowledgement')} /><span>{t('I acknowledge the')} <a href="/privacy">{t('privacy notice')}</a> {t('and understand this inquiry will be reviewed for business communication.')}</span></label><FieldError name="privacyAcknowledgement" errors={errors} t={t} /><label className="checkbox-label required-consent"><input type="checkbox" name="humanResponseConsent" checked={form.humanResponseConsent} onChange={change} aria-invalid={Boolean(errors.humanResponseConsent)} aria-describedby={describedBy('humanResponseConsent')} /><span>{t('I consent to a human response about this inquiry. Submission does not create an account, subscription, invoice, payment or client relationship.')}</span></label><FieldError name="humanResponseConsent" errors={errors} t={t} /><label className="checkbox-label"><input type="checkbox" name="marketingConsent" checked={form.marketingConsent} onChange={change} /><span>{t('Optional: send me occasional RudrayamX updates and manufacturing insights.')}</span></label></div></fieldset><button type="submit" className="btn btn-primary btn-lg">{t('Submit for human review')}</button>{submitted && <div className="form-notice" role="status">{t('Validation passed. Submission integration is pending; no message has been sent.')}</div>}</form></div><div className="contact-info"><div className="info-item"><h4>{t('Sales')}</h4><p><a href="mailto:sales@rudrayam.com">sales@rudrayam.com</a></p></div><div className="info-item"><h4>{t('Information')}</h4><p><a href="mailto:info@rudrayam.com">info@rudrayam.com</a></p></div><div className="info-item"><h4>{t('Delivery approach')}</h4><p>{t('Discovery, scope, implementation, acceptance and support.')}</p></div><div className="info-item"><h4>{t('Human review')}</h4><p>{t('Every inquiry is reviewed in context before any next step is proposed.')}</p></div></div></div></div></section>
 }
 
 export default Contact

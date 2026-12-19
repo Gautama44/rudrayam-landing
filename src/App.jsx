@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import About from './components/About'
@@ -9,36 +11,34 @@ import Trust from './components/Trust'
 import Advantage from './components/Advantage'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
+import ScrollProgress from './components/ScrollProgress'
+import BackToTop from './components/BackToTop'
+import SectionReveal from './components/SectionReveal'
+const LegalPage = lazy(() => import('./pages/LegalPage'))
+const SolutionPage = lazy(() => import('./pages/SolutionPage'))
+const IndustryPage = lazy(() => import('./pages/IndustryPage'))
+const ManufacturingOS = lazy(() => import('./pages/ManufacturingOS'))
+const NotFound = lazy(() => import('./pages/NotFound'))
+import { scrollToSection } from './utils/scrollToSection'
 import './App.css'
+import './components/Hero.css'
+import './overrides.css'
 
-function App() {
-  const [scrolled, setScrolled] = useState(false)
-
+function ScrollManager() {
+  const { pathname, hash } = useLocation()
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50)
-    }
-
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    if (hash) scrollToSection(hash.slice(1), { updateHash: false })
+    else window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [pathname, hash])
+  useEffect(() => {
+    const handleHashChange = () => { if (window.location.hash) scrollToSection(window.location.hash.slice(1), { updateHash: false }) }
+    window.addEventListener('hashchange', handleHashChange)
+    return () => window.removeEventListener('hashchange', handleHashChange)
   }, [])
-
-  return (
-    <div className="app">
-      <Navbar scrolled={scrolled} />
-      <main>
-        <Hero />
-        <About />
-        <Products />
-        <Industries />
-        <Features />
-        <Advantage />
-        <Trust />
-        <Contact />
-      </main>
-      <Footer />
-    </div>
-  )
+  return null
 }
-
+function Layout({ children }) { const [scrolled, setScrolled] = useState(false); useEffect(() => { const onScroll = () => setScrolled(window.scrollY > 50); window.addEventListener('scroll', onScroll); return () => window.removeEventListener('scroll', onScroll) }, []); return <div className="app"><Navbar scrolled={scrolled} />{children}<Footer /></div> }
+function RouteLoading() { const { t } = useTranslation(); return <div className="route-loading" role="status" aria-live="polite">{t('Loading page')}</div> }
+function HomePage() { const { t } = useTranslation(); const questions = ['Does an industry page mean a certified solution?', 'Can we discuss existing ERP or plant systems?', 'Does submitting an inquiry create an account or subscription?', 'How are security requirements addressed?']; return <main><Hero /><About /><Products /><Industries /><Features /><Advantage /><Trust /><section className="faq-section" aria-labelledby="faq-title"><div className="container"><div className="section-header"><div className="section-label">{t('Engagement')}</div><h2 id="faq-title">{t('International scope. Deliberate delivery.')}</h2><p>{t('Start with discovery, agree the operating scope, and move through implementation with clear acceptance criteria.')}</p></div><div className="faq-grid">{questions.map((question) => <details key={question}><summary>{t(question)}</summary><p>{t('Every engagement is reviewed with the manufacturing context, systems, operating scope and implementation requirements in view.')}</p></details>)}</div></div></section><Contact /></main> }
+function App() { return <><ScrollProgress /><BackToTop /><SectionReveal /><ScrollManager /><Layout><Suspense fallback={<RouteLoading />}><Routes><Route path="/" element={<HomePage />} /><Route path="/manufacturing-os" element={<main><ManufacturingOS /><Contact /></main>} /><Route path="/privacy" element={<main><LegalPage type="privacy" /></main>} /><Route path="/terms" element={<main><LegalPage type="terms" /></main>} /><Route path="/data-deletion" element={<main><LegalPage type="deletion" /></main>} /><Route path="/solutions/:slug" element={<main><SolutionPage /><Contact /></main>} /><Route path="/industries/:slug" element={<main><IndustryPage /><Contact /></main>} /><Route path="*" element={<NotFound />} /></Routes></Suspense></Layout></> }
 export default App
