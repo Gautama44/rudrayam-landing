@@ -1,7 +1,7 @@
 .back-to-top {
   position:fixed;
   right:24px;
-  bottom:24px;
+  bottom:28px;
   z-index:1150;
   display:grid;
   width:44px;
@@ -30,7 +30,7 @@
 .back-to-top:focus-visible { outline:3px solid #38bdf8; outline-offset:3px; }
 
 @media (max-width:767px) {
-  .back-to-top { right:20px; bottom:calc(20px + env(safe-area-inset-bottom)); }
+  .back-to-top { right:20px; bottom:calc(88px + env(safe-area-inset-bottom)); }
 }
 
 @media (prefers-reduced-motion:reduce) {

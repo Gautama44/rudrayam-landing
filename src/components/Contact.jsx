@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import './Contact.css'
 
@@ -20,6 +20,16 @@ const Contact = () => {
   const [errors, setErrors] = useState({})
   const [submitted, setSubmitted] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(false)
+  useEffect(() => {
+    const handlePrefill = (event) => {
+      const incoming = event.detail || {}
+      setForm((current) => ({ ...current, ...incoming, modules: Array.isArray(incoming.modules) ? incoming.modules : current.modules }))
+      setSubmitted(false)
+      setErrors({})
+    }
+    window.addEventListener('rudrayamx:chatbot-prefill', handlePrefill)
+    return () => window.removeEventListener('rudrayamx:chatbot-prefill', handlePrefill)
+  }, [])
   const change = (event) => { const { name, value, type, checked } = event.target; setForm((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value })); setErrors((current) => ({ ...current, [name]: '' })); setSubmitted(false) }
   const toggleModule = (module) => setForm((current) => ({ ...current, modules: current.modules.includes(module) ? current.modules.filter((item) => item !== module) : [...current.modules, module] }))
   const describedBy = (name) => errors[name] ? `${name}-error` : undefined

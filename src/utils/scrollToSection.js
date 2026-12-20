@@ -10,7 +10,7 @@ const SECTION_TARGETS = {
 
 const resolveTarget = (targetId) => SECTION_TARGETS[targetId] || targetId
 
-export const scrollToSection = (targetId, { updateHash = true } = {}) => {
+export const scrollToSection = (targetId, { updateHash = true, immediate = false } = {}) => {
   const resolvedId = resolveTarget(targetId)
   let attempts = 0
 
@@ -25,9 +25,9 @@ export const scrollToSection = (targetId, { updateHash = true } = {}) => {
     }
 
     const headerHeight = document.querySelector('.navbar')?.getBoundingClientRect().height ?? 72
-    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerHeight - 12)
+    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerHeight - 16)
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    window.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' })
+    window.scrollTo({ top, behavior: reducedMotion || immediate ? 'auto' : 'smooth' })
     if (updateHash) {
       window.history.pushState({}, '', `#${resolvedId}`)
       window.dispatchEvent(new PopStateEvent('popstate'))
