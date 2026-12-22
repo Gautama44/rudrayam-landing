@@ -138,11 +138,6 @@
   }
 
   .navbar-cta {
-    width: 100%;
-  }
-
-  .navbar-cta .btn {
-    width: 100%;
-    justify-content: center;
+    display: none;
   }
 }

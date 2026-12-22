@@ -8,8 +8,12 @@
   "scripts": {
     "dev": "vite",
     "prebuild": "node scripts/validate-arabic.mjs",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "node scripts/generate-market-sitemap.mjs && vite build && node scripts/generate-industry-pages.mjs",
+    "preview": "vite preview",
+    "test:security-headers": "node scripts/verify-security-headers.mjs",
+    "test:positioning": "node scripts/verify-business-positioning.mjs",
+    "test:canonical-host": "node scripts/verify-canonical-host.mjs",
+    "test:market-routes": "node --test src/lib/marketRegistry.test.mjs src/lib/inboundLead.test.mjs src/lib/growthLoop.test.mjs src/lib/companyCommunications.test.mjs src/lib/enterpriseContent.test.mjs"
   },
   "dependencies": {
     "i18next": "^25.10.10",

@@ -1,5 +1,6 @@
 .app { min-height:100vh; display:flex; flex-direction:column; overflow-x:clip; }
 .app > main { flex:1; }
+.app main { flex:1; }
 .navbar { position:fixed; inset:0 0 auto; z-index:1000; background:rgba(255,255,255,.92); border-bottom:1px solid var(--slate-100); backdrop-filter:blur(14px); }
 .navbar.scrolled { box-shadow:var(--shadow-sm); }
 .navbar-content { min-height:72px; display:flex; align-items:center; gap:2rem; }
@@ -55,3 +56,18 @@
 @media (max-width:1100px) { .products-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .industries-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } .advantages-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .architecture-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:800px) { .navbar-content { min-height:64px; } .navbar-menu { display:none; position:absolute; inset:64px 1rem auto; padding:1rem; border:1px solid var(--slate-200); border-radius:var(--radius-md); background:var(--white); box-shadow:var(--shadow-lg); } .navbar-menu.open { display:block; } .nav-links { display:grid; gap:.25rem; } .nav-links button { width:100%; padding:.75rem; text-align:left; } .nav-links button[aria-current='page']::after { display:none; } .navbar-cta { display:none; } .mobile-menu-toggle { display:flex; } .about-highlights { gap:0 1rem; } .industries-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .features-grid,.trust-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .footer-content { grid-template-columns:repeat(2,1fr); gap:2rem; } }
 @media (max-width:560px) { .about,.features,.trust,.products,.industries,.delivery-section,.faq-section,.contact { padding:4.5rem 0; } .section-header { margin-bottom:2rem; } .products-grid,.features-grid,.trust-grid,.advantages-grid,.form-grid,.detail-grid,.architecture-grid { grid-template-columns:1fr; } .industries-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .industry-card { min-height:116px; } .contact-form-wrapper { padding:1.25rem; } .footer-content { grid-template-columns:1fr 1fr; gap:2rem 1.25rem; } .footer-brand { grid-column:1 / -1; } .footer-bottom { flex-direction:column; } .footer-links { flex-wrap:wrap; } .detail-page { padding:7rem 0 4.5rem; } .detail-hero h1 { font-size:2.7rem; } }
+
+/* Origin/main market route presentation and public estimate controls. */
+.enterprise-route-summary { max-width:78ch; font-size:1.08rem; line-height:1.75; }
+.enterprise-route-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin:2rem 0; }
+.enterprise-route-grid article { padding:1.25rem; border:1px solid rgba(148,163,184,.25); border-radius:1rem; background:rgba(15,23,42,.55); }
+.market-route { padding:7rem 0 4rem; background:linear-gradient(145deg,#061426,#0d2743); color:#f8fafc; }
+.market-route h1 { max-width:900px; font-size:clamp(2.2rem,5vw,4.8rem); line-height:1.05; margin:.5rem 0 1rem; }
+.market-route h2 { margin:2rem 0 1rem; }
+.market-capabilities,.market-links { display:flex; flex-wrap:wrap; gap:.65rem; margin:1.25rem 0; }
+.market-capabilities span,.market-links a,.market-links span { border:1px solid #31577d; border-radius:999px; color:#dbeafe; padding:.45rem .8rem; text-decoration:none; }
+.estimate-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:1rem; }
+.estimate-grid label { display:grid; gap:.4rem; }
+.estimate-grid select,.estimate-grid input { border:1px solid #476b8e; border-radius:.5rem; padding:.7rem; background:#fff; color:#0f172a; }
+.estimate-result { border-left:3px solid #38bdf8; padding:.8rem 1rem; background:rgba(15,23,42,.55); }
+@media (max-width:800px) { .enterprise-route-grid { grid-template-columns:1fr; } }

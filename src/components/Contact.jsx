@@ -1,41 +1,121 @@
-import React, { useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import React, { useState } from 'react'
 import './Contact.css'
-
-const initial = {
-  inquiryType: 'Book a Discovery', meetingMode: 'Not specified', firstName: '', lastName: '', company: '', email: '', phone: '',
-  country: '', region: '', vertical: '', role: '', plantCount: '1', companySize: '', timeline: '', currentSystems: '', primaryChallenge: '', requestContext: '',
-  modules: [], privacyAcknowledgement: false, humanResponseConsent: false, marketingConsent: false,
-}
-
-const countries = ['India', 'United States', 'United Kingdom', 'Germany', 'France', 'Netherlands', 'United Arab Emirates', 'Saudi Arabia', 'Singapore', 'Australia', 'Canada', 'Japan', 'South Korea', 'Indonesia', 'Brazil']
-const verticals = ['FMCG', 'Packaging', 'Automotive', 'Pharma', 'Medical', 'Food', 'Chemical', 'Steel & Metal', 'Textile', 'Electronics', 'Plastic', 'Paper', 'Rubber', 'Semiconductor', 'Aerospace']
-const modules = ['Production execution', 'Planning', 'Inventory', 'Quality', 'Traceability', 'Maintenance', 'Configured integration discovery']
-
-const FieldError = ({ name, errors, t }) => errors[name] ? <small className="field-error" id={`${name}-error`}>{t(errors[name])}</small> : null
+import { submitInboundInquiry, INBOUND_API_ENABLED } from '../lib/inboundLead'
+import { COUNTRIES, PRICING_VERSION, VERTICALS } from '../lib/marketRegistry'
+import { trackAnalyticsEvent } from '../lib/analytics'
+import { COMPANY_COMMUNICATIONS, mailto } from '../lib/companyCommunications'
 
 const Contact = () => {
-  const { t } = useTranslation()
-  const [form, setForm] = useState(initial)
-  const [errors, setErrors] = useState({})
-  const [submitted, setSubmitted] = useState(false)
-  const [detailsOpen, setDetailsOpen] = useState(false)
-  useEffect(() => {
-    const handlePrefill = (event) => {
-      const incoming = event.detail || {}
-      setForm((current) => ({ ...current, ...incoming, modules: Array.isArray(incoming.modules) ? incoming.modules : current.modules }))
-      setSubmitted(false)
-      setErrors({})
-    }
-    window.addEventListener('rudrayamx:chatbot-prefill', handlePrefill)
-    return () => window.removeEventListener('rudrayamx:chatbot-prefill', handlePrefill)
-  }, [])
-  const change = (event) => { const { name, value, type, checked } = event.target; setForm((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value })); setErrors((current) => ({ ...current, [name]: '' })); setSubmitted(false) }
-  const toggleModule = (module) => setForm((current) => ({ ...current, modules: current.modules.includes(module) ? current.modules.filter((item) => item !== module) : [...current.modules, module] }))
-  const describedBy = (name) => errors[name] ? `${name}-error` : undefined
-  const submit = (event) => { event.preventDefault(); const next = {}; if (!form.firstName.trim()) next.firstName = 'First name is required.'; if (!form.lastName.trim()) next.lastName = 'Last name is required.'; if (!form.company.trim()) next.company = 'Company name is required.'; if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = 'Enter a valid business email.'; if (!form.inquiryType) next.inquiryType = 'Choose an inquiry type.'; if (!form.privacyAcknowledgement) next.privacyAcknowledgement = 'Please acknowledge the privacy notice.'; if (!form.humanResponseConsent) next.humanResponseConsent = 'Please consent to a human response.'; setErrors(next); if (!Object.keys(next).length) setSubmitted(true) }
-  const option = (value) => <option key={value}>{t(value)}</option>
-  return <section id="contact" className="contact"><div className="container"><div className="section-header"><div className="section-label">{t('International Manufacturing Discovery')}</div><h2>{t('Discuss Your Manufacturing Digitalization Plan')}</h2><p>{t('Share enough context for a human review. No account, subscription, invoice or payment is created by submitting this form.')}</p></div><div className="contact-content"><div className="contact-form-wrapper"><form className="contact-form" onSubmit={submit} noValidate><div className="form-intro"><h3>{t('Contact Sales / Request Demo')}</h3><p>{t('Complete the fields that help us understand your operating context. Required fields are marked with an asterisk.')}</p></div><div className="form-section"><div className="form-section-title">{t('Inquiry details')}</div><div className="form-grid"><label>{t('Inquiry type *')}<select name="inquiryType" value={form.inquiryType} onChange={change} aria-invalid={Boolean(errors.inquiryType)} aria-describedby={describedBy('inquiryType')}>{['Book a Discovery', 'Request a Demo', 'Packaging MES inquiry', 'Discuss Your Plant / Talk to Manufacturing Specialist', 'Enterprise inquiry'].map(option)}</select><FieldError name="inquiryType" errors={errors} t={t} /></label><label>{t('Preferred meeting mode')}<select name="meetingMode" value={form.meetingMode} onChange={change}>{['Not specified', 'Online discussion', 'Phone discussion', 'Discuss an on-site visit'].map(option)}</select></label></div></div><div className="form-section"><div className="form-section-title">{t('Contact and company')}</div><div className="form-grid"><label>{t('First name *')}<input name="firstName" value={form.firstName} onChange={change} autoComplete="given-name" aria-invalid={Boolean(errors.firstName)} aria-describedby={describedBy('firstName')} /><FieldError name="firstName" errors={errors} t={t} /></label><label>{t('Last name *')}<input name="lastName" value={form.lastName} onChange={change} autoComplete="family-name" aria-invalid={Boolean(errors.lastName)} aria-describedby={describedBy('lastName')} /><FieldError name="lastName" errors={errors} t={t} /></label><label>{t('Company name *')}<input name="company" value={form.company} onChange={change} autoComplete="organization" aria-invalid={Boolean(errors.company)} aria-describedby={describedBy('company')} /><FieldError name="company" errors={errors} t={t} /></label><label>{t('Business email *')}<input type="email" name="email" value={form.email} onChange={change} autoComplete="email" aria-invalid={Boolean(errors.email)} aria-describedby={describedBy('email')} /><FieldError name="email" errors={errors} t={t} /></label><label>{t('Business phone')} <span className="optional-label">{t('Optional')}</span><input type="tel" name="phone" value={form.phone} onChange={change} autoComplete="tel" placeholder={t('+country code')} /></label></div></div><div className="details-section"><button type="button" className="details-toggle" aria-expanded={detailsOpen} aria-controls="business-operational-details" onClick={() => setDetailsOpen((open) => !open)}><span><strong>{t('Business and operational details')}</strong><small id="business-details-help">{t('Add these details for a more relevant discussion.')}</small></span><span className="details-chevron" aria-hidden="true">⌄</span></button>{detailsOpen && <div id="business-operational-details" className="details-panel"><div className="form-section compact-section"><div className="form-section-title">{t('Business context')}</div><div className="form-grid form-grid-three"><label>{t('Country')}<select name="country" value={form.country} onChange={change}><option value="">{t('Select country')}</option>{countries.map(option)}</select></label><label>{t('State / region')}<input name="region" value={form.region} onChange={change} autoComplete="address-level1" /></label><label>{t('Industry vertical')}<select name="vertical" value={form.vertical} onChange={change}><option value="">{t('Select vertical')}</option>{verticals.map(option)}</select></label><label>{t('Role')}<select name="role" value={form.role} onChange={change}><option value="">{t('Select role')}</option>{['Founder / CEO', 'Plant Head', 'Operations Head', 'Production Manager', 'Quality Head', 'Maintenance Head', 'CIO / CTO', 'Procurement'].map(option)}</select></label><label>{t('Plant count')}<input className="plant-count" type="number" min="1" name="plantCount" value={form.plantCount} onChange={change} /></label><label>{t('Company size')}<select name="companySize" value={form.companySize} onChange={change}><option value="">{t('Select company size')}</option>{['Micro', 'Small', 'Medium', 'Large', 'Enterprise', 'Prefer not to say'].map(option)}</select></label><label>{t('Implementation timeline')}<select name="timeline" value={form.timeline} onChange={change}><option value="">{t('Discovery required')}</option>{['0–3 months', '3–6 months', '6–12 months', '12+ months'].map(option)}</select></label></div></div><div className="form-section compact-section"><div className="form-section-title">{t('Operating context')}</div><div className="form-grid form-grid-single"><label>{t('Current systems')}<textarea name="currentSystems" value={form.currentSystems} onChange={change} rows="3" placeholder={t('ERP, MES, quality, warehouse or other systems currently in use')} /></label><label>{t('Primary challenge *')}<textarea name="primaryChallenge" value={form.primaryChallenge} onChange={change} rows="3" placeholder={t('What operational problem should we understand first?')} aria-invalid={Boolean(errors.primaryChallenge)} aria-describedby={describedBy('primaryChallenge')} /><FieldError name="primaryChallenge" errors={errors} t={t} /></label><label>{t('Request context')}<textarea name="requestContext" value={form.requestContext} onChange={change} rows="3" placeholder={t('Anything else that would help us prepare for the conversation')} /></label></div></div><fieldset className="form-section module-fieldset"><legend className="form-section-title">{t('Interested modules')}</legend><div className="module-options">{modules.map((module) => <label className="checkbox-label" key={module}><input type="checkbox" checked={form.modules.includes(module)} onChange={() => toggleModule(module)} /><span>{t(module)}</span></label>)}</div></fieldset></div>}</div><fieldset className="form-section consent-fieldset"><legend className="form-section-title">{t('Acknowledgements and consent')}</legend><div className="checkbox-stack"><label className="checkbox-label required-consent"><input type="checkbox" name="privacyAcknowledgement" checked={form.privacyAcknowledgement} onChange={change} aria-invalid={Boolean(errors.privacyAcknowledgement)} aria-describedby={describedBy('privacyAcknowledgement')} /><span>{t('I acknowledge the')} <a href="/privacy">{t('privacy notice')}</a> {t('and understand this inquiry will be reviewed for business communication.')}</span></label><FieldError name="privacyAcknowledgement" errors={errors} t={t} /><label className="checkbox-label required-consent"><input type="checkbox" name="humanResponseConsent" checked={form.humanResponseConsent} onChange={change} aria-invalid={Boolean(errors.humanResponseConsent)} aria-describedby={describedBy('humanResponseConsent')} /><span>{t('I consent to a human response about this inquiry. Submission does not create an account, subscription, invoice, payment or client relationship.')}</span></label><FieldError name="humanResponseConsent" errors={errors} t={t} /><label className="checkbox-label"><input type="checkbox" name="marketingConsent" checked={form.marketingConsent} onChange={change} /><span>{t('Optional: send me occasional RudrayamX updates and manufacturing insights.')}</span></label></div></fieldset><button type="submit" className="btn btn-primary btn-lg">{t('Submit for human review')}</button>{submitted && <div className="form-notice" role="status">{t('Validation passed. Submission integration is pending; no message has been sent.')}</div>}</form></div><div className="contact-info"><div className="info-item"><h4>{t('Sales')}</h4><p><a href="mailto:sales@rudrayam.com">sales@rudrayam.com</a></p></div><div className="info-item"><h4>{t('Information')}</h4><p><a href="mailto:info@rudrayam.com">info@rudrayam.com</a></p></div><div className="info-item"><h4>{t('Delivery approach')}</h4><p>{t('Discovery, scope, implementation, acceptance and support.')}</p></div><div className="info-item"><h4>{t('Human review')}</h4><p>{t('Every inquiry is reviewed in context before any next step is proposed.')}</p></div></div></div></div></section>
+  const [status, setStatus] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
+  const submitPreview = async (event) => {
+    event.preventDefault()
+    if (submitting) return
+    setSubmitting(true)
+    const data = new FormData(event.currentTarget)
+    const query = new URLSearchParams(window.location.search)
+    const idempotencyKey = `rudrayam_landing_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+    const marketCellId = `${String(data.get('countryCode')).toUpperCase()}:${String(data.get('industryCode')).toUpperCase()}`
+    const result = await submitInboundInquiry({
+      intent: data.get('intent'), companyName: data.get('companyName'), businessEmail: data.get('businessEmail'),
+      businessPhone: data.get('businessPhone'), countryCode: data.get('countryCode'), regionCode: data.get('regionCode'),
+      industryCode: data.get('industryCode'), companySizeBand: data.get('companySizeBand'),
+      interestedProducts: data.getAll('interestedProducts'), privacyAcknowledged: data.get('privacyAcknowledged') === 'on',
+      consentToRespond: data.get('consentToRespond') === 'on', marketingConsent: data.get('marketingConsent') === 'on',
+      firstName: data.get('firstName'), lastName: data.get('lastName'), role: data.get('role'), plantCount: data.get('plantCount'),
+      currentSystems: data.get('currentSystems'), primaryChallenge: data.get('primaryChallenge'), implementationTimeline: data.get('implementationTimeline'),
+      message: `${String(data.get('message') || '')}\nPreferred meeting mode: ${String(data.get('meetingMode') || 'Not specified')}`, website: data.get('website'), requestedAtEpoch: 0, idempotencyKey, pricingVersion: PRICING_VERSION,
+      marketCellId,
+      attribution: { source: query.get('utm_source') || 'RUDRAYAMX_LANDING', medium: query.get('utm_medium') || 'organic', campaign: query.get('utm_campaign'), content: query.get('utm_content'), term: query.get('utm_term'), landingPage: window.location.pathname, referrer: document.referrer || null },
+    }).catch(() => ({ ok: false, code: 'NETWORK_OUTCOME_UNCONFIRMED' }))
+    trackAnalyticsEvent(data.get('intent') === 'REQUEST_DEMO' ? 'demo_request' : 'contact_submit', { market_cell_id: marketCellId, pricing_version: PRICING_VERSION })
+    if (result.ok) trackAnalyticsEvent('inbound_submitted', { surface: 'inbound' })
+    else trackAnalyticsEvent('form_validation_failure', { surface: 'inbound', reason: result.code })
+    setStatus(result)
+    setSubmitting(false)
+  }
+  return (
+    <section id="contact" className="contact">
+      <div className="container">
+        <div className="section-header">
+          <div className="section-label">International manufacturing discovery</div>
+          <h2>Discuss Your Manufacturing Digitalization Plan</h2>
+          <p>Discuss your plant, request a demo or talk to a manufacturing specialist. Every inquiry follows the same governed human-review path.</p>
+        </div>
+
+        <div className="contact-content">
+          <form className="contact-form-wrapper inbound-form" onSubmit={submitPreview} onInvalid={() => trackAnalyticsEvent('form_validation_failure', { surface: 'inbound' })} onChange={(event) => { if (event.target.name === 'countryCode') trackAnalyticsEvent('country_selected', { country_code: event.target.value }); if (event.target.name === 'industryCode') trackAnalyticsEvent('industry_selected', { industry_code: event.target.value }) }}>
+            <h3>Contact Sales / Request Demo</h3>
+            <p className="contact-note">Requests are received for human review. This does not create an account, Client, Tenant, invoice, payment or outreach subscription.</p>
+            <div className="inbound-grid">
+              <label>Inquiry type<select name="intent" defaultValue={new URLSearchParams(window.location.search).get("intent") === "demo" ? "REQUEST_DEMO" : "CONTACT_SALES"}><option value="CONTACT_SALES">Book a Discovery / Enterprise Inquiry</option><option value="REQUEST_DEMO">Request a Demo</option><option value="PACKAGING_MES_INQUIRY">Packaging MES inquiry</option><option value="MANUFACTURING_INQUIRY">Discuss Your Plant / Talk to Manufacturing Specialist</option></select></label>
+              <label>First name<input name="firstName" required maxLength="80" /></label>
+              <label>Last name<input name="lastName" required maxLength="80" /></label>
+              <label>Company name<input name="companyName" required maxLength="160" /></label>
+              <label>Preferred meeting mode<select name="meetingMode" defaultValue="Not specified"><option>Not specified</option><option>Online discussion</option><option>Phone discussion</option><option>Discuss an on-site visit</option></select></label>
+              <label>Business email<input name="businessEmail" type="email" required /></label>
+              <label>Business phone (optional)<input name="businessPhone" type="tel" /></label>
+              <label>Country<select name="countryCode" defaultValue="" required><option value="" disabled>Select your country</option>{COUNTRIES.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}</select></label>
+              <label>State / region<input name="regionCode" maxLength="64" /></label>
+              <label>Vertical<select name="industryCode" defaultValue="PACKAGING">{VERTICALS.map((vertical) => <option key={vertical.slug} value={vertical.id}>{vertical.name}</option>)}</select></label>
+              <label>Role<select name="role" defaultValue="PLANT_HEAD"><option>Founder/CEO</option><option value="PLANT_HEAD">Plant Head</option><option>Operations Head</option><option>Production Manager</option><option>Quality Head</option><option>Maintenance Head</option><option>CIO/CTO</option><option>Procurement</option></select></label>
+              <label>Plant count<input name="plantCount" type="number" min="1" max="1000" defaultValue="1" required /></label>
+              <label>Company size<select name="companySizeBand" defaultValue="UNKNOWN_REVIEW_REQUIRED"><option value="MICRO">Micro</option><option value="SMALL">Small</option><option value="MEDIUM">Medium</option><option value="LARGE">Large</option><option value="ENTERPRISE">Enterprise</option><option value="UNKNOWN_REVIEW_REQUIRED">Prefer not to say</option></select></label>
+              <label>Implementation timeline<select name="implementationTimeline" defaultValue="DISCOVERY_REQUIRED"><option value="DISCOVERY_REQUIRED">Discovery required</option><option value="0_3_MONTHS">0–3 months</option><option value="3_6_MONTHS">3–6 months</option><option value="6_12_MONTHS">6–12 months</option><option value="12_PLUS_MONTHS">12+ months</option></select></label>
+            </div>
+            <label>Current systems<textarea name="currentSystems" maxLength="500" placeholder="ERP, MES, spreadsheets, or other current systems" /></label>
+            <label>Primary challenge<textarea name="primaryChallenge" maxLength="500" placeholder="Describe the operational challenge to review" /></label>
+            <label>Request context<textarea name="message" maxLength="1000" placeholder="Tell us what you want to review with RudrayamX." /></label>
+            <fieldset><legend>Interested modules</legend><label><input type="checkbox" name="interestedProducts" value="PACKAGING_MES" /> Production execution</label><label><input type="checkbox" name="interestedProducts" value="PRODUCTION_PLANNING" /> Planning</label><label><input type="checkbox" name="interestedProducts" value="INVENTORY_WAREHOUSE" /> Inventory</label><label><input type="checkbox" name="interestedProducts" value="QUALITY_CONTROL" /> Quality</label><label><input type="checkbox" name="interestedProducts" value="TRACEABILITY_GENEALOGY" /> Traceability</label><label><input type="checkbox" name="interestedProducts" value="MAINTENANCE" /> Maintenance</label><label><input type="checkbox" name="interestedProducts" value="ERP_INTEGRATION" /> Configured integration discovery</label></fieldset>
+            <input className="inbound-honeypot" name="website" tabIndex="-1" autoComplete="off" aria-hidden="true" />
+            <label className="inbound-check"><input type="checkbox" name="privacyAcknowledged" required /> I acknowledge the <a href="/privacy">privacy notice</a>.</label>
+            <label className="inbound-check"><input type="checkbox" name="consentToRespond" required /> I consent to RudrayamX responding to this inquiry.</label>
+            <label className="inbound-check"><input type="checkbox" name="marketingConsent" /> I separately agree to receive future marketing updates. This is optional.</label>
+            <button className="btn btn-primary btn-lg" type="submit" disabled={!INBOUND_API_ENABLED || submitting}>{submitting ? 'Submitting for review…' : 'Submit for human review'}</button>
+            {status && <p role="status" className="inbound-status">{status.ok ? 'Request received for review. No account, Client, Tenant, payment or automatic outreach was created.' : status.code === 'NETWORK_OUTCOME_UNCONFIRMED' ? 'We could not confirm the submission outcome. Please contact us before submitting again.' : status.code === 'PAYLOAD_REJECTED' ? 'Please remove unsupported content and try again.' : status.code === 'SPAM_REJECTED' ? 'The request could not be accepted.' : status.status === 429 ? 'Too many attempts. Please wait before trying again.' : status.code === 'CLIENT_SCOPE_REJECTED' ? 'This request could not be processed.' : 'Please review the required fields. Submission was not confirmed.'}</p>}
+            {!INBOUND_API_ENABLED && <p className="contact-note">Submission, persistence, Lead creation, CAPTCHA verification, analytics and outreach are disabled.</p>}
+          </form>
+
+          <div className="contact-info">
+            <div className="info-item">
+              <div className="info-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                  <path d="m22 6-10 7L2 6"/>
+                </svg>
+              </div>
+              <h4>Email</h4>
+              <p>Use the reviewed Contact Sales / Request Demo form for inbound inquiries.</p>
+              <p><a href={mailto(COMPANY_COMMUNICATIONS.SALES, 'Manufacturing OS enquiry')}>{COMPANY_COMMUNICATIONS.SALES.email}</a></p>
+              <p>General: <a href={mailto(COMPANY_COMMUNICATIONS.PUBLIC_GENERAL)}>{COMPANY_COMMUNICATIONS.PUBLIC_GENERAL.email}</a></p>
+            </div>
+
+            <div className="info-item">
+              <div className="info-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M12 6v6l4 2"/>
+                </svg>
+              </div>
+              <h4>Delivery approach</h4>
+              <p>Discovery, assessment, implementation, training and managed support</p>
+            </div>
+
+            <div className="info-item">
+              <div className="info-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+              </div>
+              <h4>Legal company</h4>
+              <p>RUDRAYAMX PRIVATE LIMITED</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
 }
 
 export default Contact

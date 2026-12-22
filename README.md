@@ -1,10 +1,14 @@
-# Rudrayam Technologies - Enterprise Landing Page
+# RudrayamX - Packaging Manufacturing and Enterprise Operations
 
-A premium, enterprise-grade landing page for Rudrayam Technologies built with React, Vite, and modern web technologies. The site showcases intelligent digital infrastructure solutions for modern manufacturing industries.
+A React and Vite landing site for RUDRAYAMX PRIVATE LIMITED. Packaging
+manufacturing is the current primary market focus; other verticals are presented
+only as roadmap areas.
 
 ## Overview
 
-Rudrayam Technologies is an enterprise technology company building intelligent digital infrastructure for modern industries, including industrial automation, QR-based production intelligence, manufacturing workflow digitization, enterprise analytics, and ERP integration.
+RudrayamX is a manufacturing digital-transformation and enterprise-software
+company connecting Company Office operations with governed plant, quality,
+inventory, warehouse, traceability, reporting and knowledge workflows.
 
 This landing page represents the company as a serious enterprise technology platform with a professional, scalable, and high-performance web presence.
 
@@ -283,14 +287,14 @@ For internal development, follow these guidelines:
 
 ## License
 
-Copyright © 2026 Rudrayam Technologies. All rights reserved.
+Copyright © 2026 RUDRAYAMX PRIVATE LIMITED. All rights reserved.
 
 ## Support
 
-For questions or support, contact: contact@rudrayam.com
+For Packaging consultations: contactrudrayamx@rudrayam.com
 
 ---
 
 **Built with ❤️ for enterprise manufacturing digitalization**
 
-*Rudrayam Technologies - Building Intelligent Digital Infrastructure for Modern Industries*
+*RudrayamX — Manufacturing Digital Transformation and Enterprise Operations*

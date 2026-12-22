@@ -1,7 +1,7 @@
 {
-  "name": "Rudrayam Technologies - Enterprise Digital Manufacturing",
-  "short_name": "Rudrayam",
-  "description": "Intelligent digital infrastructure for modern industries. QR-based production intelligence, manufacturing automation, and enterprise analytics.",
+  "name": "RudrayamX - Packaging Manufacturing and Enterprise Operations",
+  "short_name": "RudrayamX",
+  "description": "Manufacturing digital transformation and enterprise operations with Packaging as the primary focused vertical.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -13,7 +13,8 @@
     {
       "src": "/favicon.png",
       "sizes": "any",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

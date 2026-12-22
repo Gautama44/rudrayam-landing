@@ -24,7 +24,7 @@ const Hero = () => { const { t } = useTranslation(); return (
           <span>{t('and company')}</span>
           <span>{t('operations')}</span>
         </h1>
-        <p className="hero-subtitle">{t('Connect Company Office, production, quality, inventory, warehouse, traceability, analytics and governed intelligence in one deliberate operating model.')}</p>
+        <p className="hero-subtitle">{t('One operating system for manufacturing and company operations, connecting production, quality, inventory, warehouse, traceability, analytics and governed intelligence.')}</p>
         <div className="hero-cta">
           <Link className="btn btn-primary btn-lg" to="/#contact">{t('Book a Manufacturing Discovery')}</Link>
           <Link className="btn btn-outline btn-lg" to="/#contact">{t('Request Enterprise Demo')}</Link>
