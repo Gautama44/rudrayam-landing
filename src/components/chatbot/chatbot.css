@@ -24,6 +24,19 @@ html[dir='rtl'] .chatbot-shell { right:auto; left:28px; } html[dir='rtl'] .chatb
 html[dir='rtl'] .chatbot-overflow-menu { right:auto; left:0; } html[dir='rtl'] .chatbot-overflow-menu button { text-align:right; }
 .chatbot-panel.chatbot-theme-dark .chatbot-header h2, .chatbot-panel.chatbot-theme-dark .chatbot-header-actions button { color:#f3f7ff; }
 
+.chatbot-panel textarea:focus-visible, .chatbot-panel select:focus-visible { outline:2px solid rgba(37,99,235,.52); outline-offset:3px; }
+.chatbot-handoff { display:grid; gap:.55rem; margin-top:1rem; padding-top:.85rem; border-top:1px solid rgba(37,99,235,.18); }
+.chatbot-handoff h4 { margin:0; font-size:.84rem; }
+.chatbot-handoff-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; }
+.chatbot-handoff label { display:grid; gap:.25rem; color:var(--text-secondary); font-size:.68rem; }
+.chatbot-handoff input, .chatbot-handoff select { min-width:0; min-height:38px; padding:.45rem .5rem; border:1px solid var(--slate-300); border-radius:7px; background:var(--surface); color:var(--ink-950); font:inherit; font-size:.74rem; }
+.chatbot-handoff-check { display:flex !important; grid-template-columns:none !important; align-items:flex-start; gap:.4rem !important; line-height:1.35; }
+.chatbot-handoff-check input { min-height:0; margin-top:.12rem; }
+.chatbot-handoff > button { min-height:42px; padding:.55rem .65rem; border:1px solid var(--blue-600); border-radius:7px; background:var(--blue-600); color:#fff; font:inherit; font-size:.74rem; cursor:pointer; }
+.chatbot-handoff > button:disabled { cursor:wait; opacity:.65; }
+.chatbot-handoff-status { margin:0; color:var(--text-secondary); font-size:.7rem; line-height:1.4; }
+@media (max-width:520px) { .chatbot-handoff-grid { grid-template-columns:1fr; } }
+
 /* Discovery Workspace presentation */
 .chatbot-shell.is-open::before { content:""; position:fixed; inset:0; z-index:-1; background:rgba(11,23,48,.025); pointer-events:none; }
 .chatbot-panel { left:50%; top:52%; right:auto; bottom:auto; width:min(760px,calc(100vw - 48px)); height:min(680px,calc(100dvh - 150px)); max-width:calc(100vw - 48px); max-height:calc(100dvh - 150px); border-radius:16px; transform-origin:center center; animation:chatbot-open .26s cubic-bezier(.22,.8,.24,1) both; }

@@ -13,7 +13,7 @@
     "test:security-headers": "node scripts/verify-security-headers.mjs",
     "test:positioning": "node scripts/verify-business-positioning.mjs",
     "test:canonical-host": "node scripts/verify-canonical-host.mjs",
-    "test:market-routes": "node --test src/lib/marketRegistry.test.mjs src/lib/inboundLead.test.mjs src/lib/growthLoop.test.mjs src/lib/companyCommunications.test.mjs src/lib/enterpriseContent.test.mjs"
+    "test:market-routes": "node --test src/lib/marketRegistry.test.mjs src/lib/inboundLead.test.mjs src/lib/growthLoop.test.mjs src/lib/companyCommunications.test.mjs src/lib/enterpriseContent.test.mjs src/lib/gyanInboundClient.test.mjs"
   },
   "dependencies": {
     "i18next": "^25.10.10",

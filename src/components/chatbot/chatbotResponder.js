@@ -1,20 +1,30 @@
 import inventory from '../../../docs/chatbot/KNOWLEDGE_INVENTORY.json'
 import { industries, solutions } from '../../data/siteData'
-import { COMPANY_RESPONSE, ERP_RESPONSE, HUMAN_REVIEW, QUALIFICATION, detectIntent, getPageContext, inventoryForIntent, isHumanReviewTopic } from '../../data/chatbotPolicy'
+import { COMPANY_RESPONSE, ERP_RESPONSE, HUMAN_REVIEW, PROHIBITED_MUTATION_RESPONSE, PUBLIC_GYAN_BOUNDARY, QUALIFICATION, UNVERIFIED_PUBLIC_LABEL, detectIntent, getPageContext, inventoryForIntent, isHumanReviewTopic, isProhibitedPublicMutation } from '../../data/chatbotPolicy'
+import { buildChatbotRouteContext } from '../../lib/chatbotContext'
 
 const flagshipIndustry = industries.find((item) => item.name === 'Packaging') || industries[0]
 
-export const respondToMessage = (text, pathname = '/') => {
-  const intent = detectIntent(text)
-  if (isHumanReviewTopic(text) || intent === 'human') return { text: HUMAN_REVIEW, intent, source: null }
-  if (intent === 'company') return { text: `${COMPANY_RESPONSE} ${QUALIFICATION}`, intent, source: null, contact: true }
-  if (intent === 'erp') return { text: `${ERP_RESPONSE} ${QUALIFICATION}`, intent, source: inventory.find((item) => item.id === 'platform.erp-cloud') }
-  if (intent === 'contact') return { text: `I can help prepare discovery context. ${QUALIFICATION}`, intent, source: inventory.find((item) => item.id === 'contact.form-pending'), contact: true }
+export const buildResponderPrompt = (text, routeContext = {}) => ({
+  text: String(text || '').trim().slice(0, 2000),
+  routeContext: buildChatbotRouteContext(routeContext),
+})
+
+const resultWithContext = (result, routeContext) => ({ ...result, routeContext, publicBoundary: PUBLIC_GYAN_BOUNDARY })
+
+export const respondToMessage = (text, routeContext = {}) => {
+  const prompt = buildResponderPrompt(text, typeof routeContext === 'string' ? { pathname: routeContext } : routeContext)
+  const intent = detectIntent(prompt.text)
+  if (isProhibitedPublicMutation(prompt.text)) return resultWithContext({ text: PROHIBITED_MUTATION_RESPONSE, intent: 'human', source: null }, prompt.routeContext)
+  if (isHumanReviewTopic(prompt.text) || intent === 'human') return resultWithContext({ text: `${HUMAN_REVIEW} ${PUBLIC_GYAN_BOUNDARY}`, intent, source: null }, prompt.routeContext)
+  if (intent === 'company') return resultWithContext({ text: `${COMPANY_RESPONSE} ${QUALIFICATION} ${PUBLIC_GYAN_BOUNDARY}`, intent, source: null, contact: true }, prompt.routeContext)
+  if (intent === 'erp') return resultWithContext({ text: `${ERP_RESPONSE} ${QUALIFICATION} ${PUBLIC_GYAN_BOUNDARY}`, intent, source: inventory.find((item) => item.id === 'platform.erp-cloud') }, prompt.routeContext)
+  if (intent === 'contact') return resultWithContext({ text: `I can help prepare discovery context. ${QUALIFICATION} ${PUBLIC_GYAN_BOUNDARY}`, intent, source: inventory.find((item) => item.id === 'contact.form-pending'), contact: true }, prompt.routeContext)
   const matches = inventoryForIntent(inventory, intent)
-  const context = getPageContext(pathname)
+  const context = getPageContext(prompt.routeContext.pathname)
   const pageHint = context.type === 'industry' ? 'I can use the current industry page as context. ' : context.type === 'solution' ? 'I can use the current solution page as context. ' : ''
-  if (matches.length) return { text: `${pageHint}${matches[0].safeResponse} ${QUALIFICATION}`, intent, source: matches[0] }
-  return { text: `I’m not certain from the approved public inventory. I can help prepare the right discovery context, or take you to Contact for human review. ${QUALIFICATION}`, intent: 'unknown', source: null, contact: true }
+  if (matches.length) return resultWithContext({ text: `${UNVERIFIED_PUBLIC_LABEL} ${pageHint}${matches[0].safeResponse} ${QUALIFICATION} ${PUBLIC_GYAN_BOUNDARY}`, intent, source: matches[0] }, prompt.routeContext)
+  return resultWithContext({ text: `I’m not certain from the approved public inventory. I can help prepare the right discovery context, or take you to Contact for human review. ${QUALIFICATION} ${PUBLIC_GYAN_BOUNDARY}`, intent: 'unknown', source: null, contact: true }, prompt.routeContext)
 }
 
 export const sourceHref = (item, pathname = '/') => {

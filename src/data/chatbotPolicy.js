@@ -1,8 +1,11 @@
 export const ASSISTANT_NAME = 'RudrayamX Discovery Assistant'
-export const QUALIFICATION = 'Exact scope is reviewed during discovery.'
+export const QUALIFICATION = 'Public information only; exact scope is reviewed during discovery.'
 export const HUMAN_REVIEW = 'I can help prepare the right discovery context. A RudrayamX specialist should review the exact scope, integration, commercial, legal, privacy, or security requirement before any commitment.'
 export const COMPANY_RESPONSE = 'A RudrayamX specialist can provide the appropriate company overview for your requirements.'
 export const ERP_RESPONSE = 'The exact connector, data flow and implementation scope are reviewed with the technical team during discovery.'
+export const PUBLIC_GYAN_BOUNDARY = 'This public assistant cannot lock a live deal, sign a contract, or mutate authoritative GYAN records. Any handoff remains a draft for human review.'
+export const UNVERIFIED_PUBLIC_LABEL = 'Unverified public inventory:'
+export const PROHIBITED_MUTATION_RESPONSE = `I cannot perform or represent a live deal lock, signed contract, or authoritative GYAN mutation from this public widget. ${HUMAN_REVIEW} ${PUBLIC_GYAN_BOUNDARY}`
 
 export const quickActionIds = [
   'industry',
@@ -24,7 +27,8 @@ export const discoveryQuestions = [
   { key: 'timeline', field: 'timeline', prompt: 'chatbot.questionTimeline' },
 ]
 
-const highRiskPattern = /\b(price|pricing|quote|discount|invoice|payment|contract|roi|saving|savings|yield|guarantee|guaranteed|certif|compliance|audit|security|incident|privacy|delete|deletion|legal|crm|lead|ticket|email|whatsapp|live customer|deployment|sap|oracle|tally|dynamics|connector|api)\b/i
+const highRiskPattern = /\b(price|pricing|quote|discount|invoice|payment|contract|signed contract|roi|saving|savings|yield|guarantee|guaranteed|certif|compliance|audit|security|incident|privacy|delete|deletion|legal|crm|lead|ticket|email|whatsapp|live customer|deal lock|lock a deal|deployment|sap|oracle|tally|dynamics|connector|api)\b/i
+const prohibitedMutationPattern = /\b(live deal lock|lock (?:the )?deal|signed contract|sign (?:the )?contract|authoritative gyan|mutate (?:gyan|records?)|write to gyan|create a deal|close the deal)\b/i
 
 export const detectIntent = (text = '') => {
   const value = text.toLowerCase()
@@ -43,6 +47,7 @@ export const detectIntent = (text = '') => {
 }
 
 export const isHumanReviewTopic = (text = '') => highRiskPattern.test(text)
+export const isProhibitedPublicMutation = (text = '') => prohibitedMutationPattern.test(text)
 
 export const getPageContext = (pathname = '/') => {
   if (pathname.startsWith('/industries/')) return { type: 'industry', slug: pathname.split('/')[2] }
