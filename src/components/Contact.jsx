@@ -15,6 +15,7 @@ const Contact = () => {
     const data = new FormData(event.currentTarget)
     const query = new URLSearchParams(window.location.search)
     const idempotencyKey = `rudrayam_landing_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+    const marketCellId = `${String(data.get('countryCode')).toUpperCase()}:${String(data.get('industryCode')).toUpperCase()}`
     const result = await submitInboundInquiry({
       intent: data.get('intent'), companyName: data.get('companyName'), businessEmail: data.get('businessEmail'),
       businessPhone: data.get('businessPhone'), countryCode: data.get('countryCode'), regionCode: data.get('regionCode'),
@@ -24,10 +25,10 @@ const Contact = () => {
       firstName: data.get('firstName'), lastName: data.get('lastName'), role: data.get('role'), plantCount: data.get('plantCount'),
       currentSystems: data.get('currentSystems'), primaryChallenge: data.get('primaryChallenge'), implementationTimeline: data.get('implementationTimeline'),
       message: `${String(data.get('message') || '')}\nPreferred meeting mode: ${String(data.get('meetingMode') || 'Not specified')}`, website: data.get('website'), requestedAtEpoch: 0, idempotencyKey, pricingVersion: PRICING_VERSION,
-      marketCellId: `${String(data.get('countryCode')).toUpperCase()}:${String(data.get('industryCode')).toUpperCase()}`,
+      marketCellId,
       attribution: { source: query.get('utm_source') || 'RUDRAYAMX_LANDING', medium: query.get('utm_medium') || 'organic', campaign: query.get('utm_campaign'), content: query.get('utm_content'), term: query.get('utm_term'), landingPage: window.location.pathname, referrer: document.referrer || null },
     }).catch(() => ({ ok: false, code: 'NETWORK_OUTCOME_UNCONFIRMED' }))
-    trackAnalyticsEvent(data.get('intent') === 'REQUEST_DEMO' ? 'demo_request' : 'contact_submit', { market_cell_id: result.marketCellId, pricing_version: PRICING_VERSION })
+    trackAnalyticsEvent(data.get('intent') === 'REQUEST_DEMO' ? 'demo_request' : 'contact_submit', { market_cell_id: marketCellId, pricing_version: PRICING_VERSION })
     if (result.ok) trackAnalyticsEvent('inbound_submitted', { surface: 'inbound' })
     else trackAnalyticsEvent('form_validation_failure', { surface: 'inbound', reason: result.code })
     setStatus(result)
