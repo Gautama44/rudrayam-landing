@@ -156,9 +156,6 @@
     gap: var(--spacing-2xl);
   }
 
-  .hero-visual {
-    order: -1;
-  }
 }
 
 @media (max-width: 768px) {
@@ -192,4 +189,17 @@
     padding: var(--spacing-lg);
     max-width: 100%;
   }
+}
+
+/* Keep international discovery readable without decorative motion. */
+.hero .hero-glow { display: none; }
+.hero [class*="animate-"] { animation: none; }
+.hero-title { max-width: 20ch; }
+.hero-cta { align-items: stretch; }
+@media (max-width: 640px) {
+  .hero-cta { flex-direction: column; }
+  .hero-cta a { width: 100%; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero * { animation: none !important; transition: none !important; }
 }

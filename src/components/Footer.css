@@ -52,6 +52,14 @@
   line-height: 1.6;
 }
 
+.footer-brand .footer-founder {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
 .footer-section h4 {
   font-size: 0.875rem;
   font-weight: 600;

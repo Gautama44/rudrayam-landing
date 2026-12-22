@@ -1,14 +1,8 @@
 import React from 'react'
 import './Hero.css'
+import { trackAnalyticsEvent } from '../lib/analytics'
 
 const Hero = () => {
-  const scrollToContact = () => {
-    const element = document.getElementById('contact')
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
-    }
-  }
-
   return (
     <section id="hero" className="hero">
       <div className="hero-background">
@@ -19,31 +13,37 @@ const Hero = () => {
       <div className="container hero-content">
         <div className="hero-text">
           <h1 className="hero-title animate-slide-in-down">
-            Building Intelligent Digital Infrastructure for Modern Industries
+            One operating system for manufacturing and company operations
           </h1>
           <p className="hero-subtitle animate-slide-in-up">
-            Rudrayam Technologies enables manufacturers and enterprises with real-time production intelligence, industrial automation, advanced analytics, and connected digital platforms. Transform your manufacturing operations with enterprise-grade digital solutions.
+            RUDRAYAMX PRIVATE LIMITED helps manufacturers connect Company Office,
+            production, quality, inventory, warehouse, traceability, analytics
+            and governed intelligence. Built for international manufacturing operations,
+            with scope and implementation agreed through discovery.
           </p>
           <div className="hero-cta animate-slide-in-up">
-            <button className="btn btn-primary btn-lg" onClick={scrollToContact}>
-              Explore Platform
-            </button>
-            <button className="btn btn-outline btn-lg" onClick={scrollToContact}>
-              Contact Enterprise Team
-            </button>
+            <a className="btn btn-primary btn-lg" href="?intent=discovery#contact" onClick={() => { trackAnalyticsEvent('cta_click', { cta: 'manufacturing_discovery', surface: 'hero' }); trackAnalyticsEvent('discovery_intent') }}>
+              Book a Manufacturing Discovery
+            </a>
+            <a className="btn btn-outline btn-lg" href="?intent=demo#contact" onClick={() => { trackAnalyticsEvent('cta_click', { cta: 'enterprise_demo', surface: 'hero' }); trackAnalyticsEvent('demo_intent') }}>
+              Request Enterprise Demo
+            </a>
+            <a className="btn btn-outline btn-lg" href="#industries" onClick={() => trackAnalyticsEvent('cta_click', { cta: 'industry_solutions', surface: 'hero' })}>
+              Explore Industry Solutions
+            </a>
           </div>
           <div className="hero-stats">
             <div className="stat">
-              <div className="stat-value">24/7</div>
-              <div className="stat-label">Real-time Monitoring</div>
+              <div className="stat-value">Company</div>
+              <div className="stat-label">Office and workforce operations</div>
             </div>
             <div className="stat">
-              <div className="stat-value">100%</div>
-              <div className="stat-label">Enterprise Uptime</div>
+              <div className="stat-value">MES</div>
+              <div className="stat-label">Production, quality and inventory</div>
             </div>
             <div className="stat">
-              <div className="stat-value">∞</div>
-              <div className="stat-label">Scalability</div>
+              <div className="stat-value">Intel</div>
+              <div className="stat-label">Research, graph and advisory foundations</div>
             </div>
           </div>
         </div>
@@ -52,8 +52,8 @@ const Hero = () => {
           <div className="hero-card animate-slide-in-right">
             <div className="hero-card-icon">📊</div>
             <div className="hero-card-content">
-              <h3>Digital Manufacturing Platform</h3>
-              <p>Enterprise-grade infrastructure for complete production visibility and control</p>
+              <h3>Governed operations, from plant to office</h3>
+              <p>Start with your workflows. Review production, materials, quality and operational intelligence together—without assuming integrations or outcomes.</p>
             </div>
           </div>
         </div>

@@ -5,47 +5,62 @@ const Products = () => {
   const products = [
     {
       id: 1,
-      icon: '📱',
-      name: 'QR Production Platform',
-      description: 'Real-time production tracking and workflow management',
+      icon: '🏢',
+      name: 'Company Office',
+      description: 'Digital management for companies, offices, people and governed workflows',
       color: 'primary',
       features: [
-        'Real-time production tracking',
-        'QR-based workflow automation',
-        'Inventory visibility',
-        'Plant monitoring',
-        'Digital records',
-        'Advanced analytics',
+        'Company and office management',
+        'Departments and employee access',
+        'Roles and capabilities',
+        'Notifications and workflows',
+        'Reports and audit',
+        'SOP and Knowledge management',
       ],
     },
     {
       id: 2,
-      icon: '🌐',
-      name: 'Enterprise Web Platform',
-      description: 'Comprehensive dashboards and multi-client management',
+      icon: '📦',
+      name: 'Packaging Manufacturing MES',
+      description: 'Packaging-focused planning, execution, quality and material control',
       color: 'secondary',
       features: [
-        'Enterprise dashboards',
-        'Multi-client management',
-        'Role-based access control',
-        'Custom reporting',
-        'Data visualization',
-        'API integration',
+        'Planning and scheduling',
+        'Products, materials and specifications',
+        'Lines, machines and shifts',
+        'Production execution and quality',
+        'Inventory and warehouse',
+        'Dispatch preparation and traceability',
       ],
     },
     {
       id: 3,
-      icon: '📲',
-      name: 'Mobile Operations',
-      description: 'Empower field workers with real-time updates',
+      icon: '🧠',
+      name: 'Industrial Intelligence',
+      description: 'Source-governed research, Knowledge Graph and advisory intelligence foundations',
       color: 'accent',
       features: [
-        'Worker mobility',
-        'Real-time updates',
-        'Field operations',
-        'Offline capabilities',
-        'Location tracking',
-        'Task management',
+        'Approved-source governance',
+        'Company research profiles',
+        'Opportunity and fit signals',
+        'Evidence lineage and citations',
+        'Human review before Lead creation',
+        'AI advisory disabled until approved',
+      ],
+    },
+    {
+      id: 4,
+      icon: '🧭',
+      name: 'Implementation and Managed Support',
+      description: 'A reviewed delivery path from discovery to sustained adoption',
+      color: 'primary',
+      features: [
+        'Plant and process assessment',
+        'Solution and master-data design',
+        'Company and plant setup',
+        'User training and UAT',
+        'Bounded production pilot',
+        'Go-live, hypercare and support',
       ],
     },
   ]
@@ -55,8 +70,8 @@ const Products = () => {
       <div className="container">
         <div className="section-header">
           <div className="section-label">Platform</div>
-          <h2>Complete Product Ecosystem</h2>
-          <p>Comprehensive solutions for modern manufacturing</p>
+          <h2>Solutions for Manufacturing Growth</h2>
+          <p>Company management, Packaging MES, governed intelligence and implementation support delivered through one platform.</p>
         </div>
 
         <div className="products-grid">

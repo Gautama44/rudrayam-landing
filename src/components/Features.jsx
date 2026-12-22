@@ -6,38 +6,38 @@ const Features = () => {
     {
       id: 1,
       icon: 'neural',
-      title: 'AI Analytics',
-      description: 'Machine learning-powered insights for predictive analytics',
+      title: 'Planning and Scheduling',
+      description: 'Coordinate demand, production orders, resources and reviewed schedules',
     },
     {
       id: 2,
       icon: 'zap',
-      title: 'Real-time Monitoring',
-      description: 'Live dashboards with instantaneous production metrics',
+      title: 'Production Execution',
+      description: 'Track bounded work, process state and operational exceptions',
     },
     {
       id: 3,
       icon: 'link',
-      title: 'ERP Integration',
-      description: 'Seamless connectivity with existing enterprise systems',
+      title: 'Quality and Traceability',
+      description: 'Record quality checks and trace materials through finished goods',
     },
     {
       id: 4,
       icon: 'cloud',
-      title: 'Cloud Infrastructure',
-      description: 'Scalable, reliable cloud-native architecture',
+      title: 'Inventory and Warehouse',
+      description: 'Control materials, receipts, stock state and warehouse operations',
     },
     {
       id: 5,
       icon: 'lock',
-      title: 'Security Architecture',
-      description: 'Enterprise-grade encryption and access controls',
+      title: 'Governance and Audit',
+      description: 'Tenant isolation, capability controls, request context and audit history',
     },
     {
       id: 6,
       icon: 'users',
-      title: 'Role-Based Access',
-      description: 'Granular permission system for multi-user enterprises',
+      title: 'Reports and Knowledge',
+      description: 'Source-backed reporting with SOP, policy and operating knowledge',
     },
   ]
 
@@ -79,8 +79,8 @@ const Features = () => {
       <div className="container">
         <div className="section-header">
           <div className="section-label">Capabilities</div>
-          <h2>Enterprise Solutions</h2>
-          <p>Comprehensive technology stack for modern manufacturing</p>
+          <h2>Core Manufacturing Capabilities</h2>
+          <p>Practical controls spanning company, plant, quality, stock and governance</p>
         </div>
 
         <div className="features-grid">

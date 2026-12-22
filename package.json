@@ -1,14 +1,17 @@
 {
-  "name": "RUDRAYAM",
+  "name": "rudrayamx-landing",
   "version": "1.0.0",
-  "description": "Enterprise landing page for Rudrayam Technologies",
-  "author": "Rudrayam Technologies",
+  "description": "RudrayamX Packaging manufacturing and enterprise operations landing site",
+  "author": "RUDRAYAMX PRIVATE LIMITED",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "node scripts/generate-market-sitemap.mjs && vite build && node scripts/generate-industry-pages.mjs",
+    "preview": "vite preview",
+    "test:security-headers": "node scripts/verify-security-headers.mjs",
+    "test:positioning": "node scripts/verify-business-positioning.mjs"
+    ,"test:market-routes": "node --test src/lib/marketRegistry.test.mjs src/lib/inboundLead.test.mjs src/lib/growthLoop.test.mjs src/lib/companyCommunications.test.mjs src/lib/enterpriseContent.test.mjs"
   },
   "dependencies": {
     "react": "^18.2.0",

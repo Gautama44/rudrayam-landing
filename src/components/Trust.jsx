@@ -4,26 +4,26 @@ import './Trust.css'
 const Trust = () => {
   const trustPoints = [
     {
-      title: 'Enterprise Scalability',
-      description: 'Proven architecture supporting unlimited scale with consistent performance',
+      title: 'Explicit Operating Scope',
+      description: 'Client, company, office and plant boundaries are treated as authoritative',
     },
     {
-      title: 'Industry Compliance',
-      description: 'Certifications and compliance frameworks for regulated industries',
+      title: 'Controlled Access and Rollout',
+      description: 'Authentication, capabilities, audit and feature governance fail closed',
     },
     {
-      title: 'Dedicated Support',
-      description: 'Enterprise support with SLA guarantees and technical assistance',
+      title: 'Implementation Partnership',
+      description: 'Consulting, training, bounded pilots, hypercare and ongoing support',
     },
   ]
 
   return (
-    <section className="trust">
+    <section id="trust" className="trust">
       <div className="container">
         <div className="section-header">
-          <div className="section-label">Enterprise Ready</div>
-          <h2>Built for Enterprise</h2>
-          <p>The manufacturing platform trusted by leading enterprises</p>
+          <div className="section-label">Security and governance</div>
+          <h2>Designed for Controlled Manufacturing Operations</h2>
+          <p>Access, rollout and operational evidence remain explicit throughout delivery.</p>
         </div>
 
         <div className="trust-content">

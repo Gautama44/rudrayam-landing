@@ -64,6 +64,7 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
 /* Typography */
@@ -180,6 +181,26 @@ a:hover {
 .btn-lg {
   padding: var(--spacing-lg) var(--spacing-2xl);
   font-size: 1rem;
+}
+
+/* Keep keyboard navigation visible across industry links, forms and disclosure controls. */
+:focus-visible { outline: 3px solid #2563eb; outline-offset: 4px; }
+details { padding: 1rem 0; border-bottom: 1px solid #cbd5e1; }
+summary { cursor: pointer; font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Container */

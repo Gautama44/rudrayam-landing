@@ -9,9 +9,11 @@ import Trust from './components/Trust'
 import Advantage from './components/Advantage'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
+import MarketRoute from './components/MarketRoute'
+import GlobalEngagement from './components/GlobalEngagement'
 import './App.css'
 
-function App() {
+function App({ route = { kind: 'HOME' } }) {
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -27,13 +29,14 @@ function App() {
     <div className="app">
       <Navbar scrolled={scrolled} />
       <main>
-        <Hero />
+        {route.kind === 'HOME' ? <Hero /> : <MarketRoute route={route} />}
         <About />
         <Products />
         <Industries />
         <Features />
         <Advantage />
         <Trust />
+        <GlobalEngagement />
         <Contact />
       </main>
       <Footer />

@@ -1,106 +1,79 @@
 import React, { useState } from 'react'
 import './Contact.css'
+import { submitInboundInquiry, INBOUND_API_ENABLED } from '../lib/inboundLead'
+import { COUNTRIES, PRICING_VERSION, VERTICALS } from '../lib/marketRegistry'
+import { trackAnalyticsEvent } from '../lib/analytics'
+import { COMPANY_COMMUNICATIONS, mailto } from '../lib/companyCommunications'
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    company: '',
-    message: '',
-  })
-  const [status, setStatus] = useState('')
-
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
+  const [status, setStatus] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
+  const submitPreview = async (event) => {
+    event.preventDefault()
+    if (submitting) return
+    setSubmitting(true)
+    const data = new FormData(event.currentTarget)
+    const query = new URLSearchParams(window.location.search)
+    const idempotencyKey = `rudrayam_landing_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+    const result = await submitInboundInquiry({
+      intent: data.get('intent'), companyName: data.get('companyName'), businessEmail: data.get('businessEmail'),
+      businessPhone: data.get('businessPhone'), countryCode: data.get('countryCode'), regionCode: data.get('regionCode'),
+      industryCode: data.get('industryCode'), companySizeBand: data.get('companySizeBand'),
+      interestedProducts: data.getAll('interestedProducts'), privacyAcknowledged: data.get('privacyAcknowledged') === 'on',
+      consentToRespond: data.get('consentToRespond') === 'on', marketingConsent: data.get('marketingConsent') === 'on',
+      firstName: data.get('firstName'), lastName: data.get('lastName'), role: data.get('role'), plantCount: data.get('plantCount'),
+      currentSystems: data.get('currentSystems'), primaryChallenge: data.get('primaryChallenge'), implementationTimeline: data.get('implementationTimeline'),
+      message: `${String(data.get('message') || '')}\nPreferred meeting mode: ${String(data.get('meetingMode') || 'Not specified')}`, website: data.get('website'), requestedAtEpoch: 0, idempotencyKey, pricingVersion: PRICING_VERSION,
+      marketCellId: `${String(data.get('countryCode')).toUpperCase()}:${String(data.get('industryCode')).toUpperCase()}`,
+      attribution: { source: query.get('utm_source') || 'RUDRAYAMX_LANDING', medium: query.get('utm_medium') || 'organic', campaign: query.get('utm_campaign'), content: query.get('utm_content'), term: query.get('utm_term'), landingPage: window.location.pathname, referrer: document.referrer || null },
+    }).catch(() => ({ ok: false, code: 'NETWORK_OUTCOME_UNCONFIRMED' }))
+    trackAnalyticsEvent(data.get('intent') === 'REQUEST_DEMO' ? 'demo_request' : 'contact_submit', { market_cell_id: result.marketCellId, pricing_version: PRICING_VERSION })
+    if (result.ok) trackAnalyticsEvent('inbound_submitted', { surface: 'inbound' })
+    else trackAnalyticsEvent('form_validation_failure', { surface: 'inbound', reason: result.code })
+    setStatus(result)
+    setSubmitting(false)
   }
-
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    setStatus('pending')
-    
-    setTimeout(() => {
-      setStatus('success')
-      setFormData({ name: '', email: '', company: '', message: '' })
-      setTimeout(() => setStatus(''), 3000)
-    }, 1000)
-  }
-
   return (
     <section id="contact" className="contact">
       <div className="container">
         <div className="section-header">
-          <div className="section-label">Get Started</div>
-          <h2>Connect With Our Team</h2>
-          <p>Let's transform your manufacturing operations</p>
+          <div className="section-label">International manufacturing discovery</div>
+          <h2>Discuss Your Manufacturing Digitalization Plan</h2>
+          <p>Discuss your plant, request a demo or talk to a manufacturing specialist. Every inquiry follows the same governed human-review path.</p>
         </div>
 
         <div className="contact-content">
-          <div className="contact-form-wrapper">
-            <form className="contact-form" onSubmit={handleSubmit}>
-              <div className="form-group">
-                <label htmlFor="name">Full Name *</label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                  placeholder="Your name"
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="email">Email Address *</label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                  placeholder="your@company.com"
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="company">Company</label>
-                <input
-                  type="text"
-                  id="company"
-                  name="company"
-                  value={formData.company}
-                  onChange={handleChange}
-                  placeholder="Your company"
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="message">Message *</label>
-                <textarea
-                  id="message"
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  rows="5"
-                  required
-                  placeholder="Tell us about your requirements"
-                ></textarea>
-              </div>
-
-              <button type="submit" className="btn btn-primary btn-lg">
-                Send Message
-              </button>
-
-              {status === 'success' && (
-                <div className="form-success">Message sent successfully! We'll get back to you soon.</div>
-              )}
-              {status === 'pending' && (
-                <div className="form-pending">Sending...</div>
-              )}
-            </form>
-          </div>
+          <form className="contact-form-wrapper inbound-form" onSubmit={submitPreview} onInvalid={() => trackAnalyticsEvent('form_validation_failure', { surface: 'inbound' })} onChange={(event) => { if (event.target.name === 'countryCode') trackAnalyticsEvent('country_selected', { country_code: event.target.value }); if (event.target.name === 'industryCode') trackAnalyticsEvent('industry_selected', { industry_code: event.target.value }) }}>
+            <h3>Contact Sales / Request Demo</h3>
+            <p className="contact-note">Requests are received for human review. This does not create an account, Client, Tenant, invoice, payment or outreach subscription.</p>
+            <div className="inbound-grid">
+              <label>Inquiry type<select name="intent" defaultValue={new URLSearchParams(window.location.search).get("intent") === "demo" ? "REQUEST_DEMO" : "CONTACT_SALES"}><option value="CONTACT_SALES">Book a Discovery / Enterprise Inquiry</option><option value="REQUEST_DEMO">Request a Demo</option><option value="PACKAGING_MES_INQUIRY">Packaging MES inquiry</option><option value="MANUFACTURING_INQUIRY">Discuss Your Plant / Talk to Manufacturing Specialist</option></select></label>
+              <label>First name<input name="firstName" required maxLength="80" /></label>
+              <label>Last name<input name="lastName" required maxLength="80" /></label>
+              <label>Company name<input name="companyName" required maxLength="160" /></label>
+              <label>Preferred meeting mode<select name="meetingMode" defaultValue="Not specified"><option>Not specified</option><option>Online discussion</option><option>Phone discussion</option><option>Discuss an on-site visit</option></select></label>
+              <label>Business email<input name="businessEmail" type="email" required /></label>
+              <label>Business phone (optional)<input name="businessPhone" type="tel" /></label>
+              <label>Country<select name="countryCode" defaultValue="" required><option value="" disabled>Select your country</option>{COUNTRIES.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}</select></label>
+              <label>State / region<input name="regionCode" maxLength="64" /></label>
+              <label>Vertical<select name="industryCode" defaultValue="PACKAGING">{VERTICALS.map((vertical) => <option key={vertical.slug} value={vertical.id}>{vertical.name}</option>)}</select></label>
+              <label>Role<select name="role" defaultValue="PLANT_HEAD"><option>Founder/CEO</option><option value="PLANT_HEAD">Plant Head</option><option>Operations Head</option><option>Production Manager</option><option>Quality Head</option><option>Maintenance Head</option><option>CIO/CTO</option><option>Procurement</option></select></label>
+              <label>Plant count<input name="plantCount" type="number" min="1" max="1000" defaultValue="1" required /></label>
+              <label>Company size<select name="companySizeBand" defaultValue="UNKNOWN_REVIEW_REQUIRED"><option value="MICRO">Micro</option><option value="SMALL">Small</option><option value="MEDIUM">Medium</option><option value="LARGE">Large</option><option value="ENTERPRISE">Enterprise</option><option value="UNKNOWN_REVIEW_REQUIRED">Prefer not to say</option></select></label>
+              <label>Implementation timeline<select name="implementationTimeline" defaultValue="DISCOVERY_REQUIRED"><option value="DISCOVERY_REQUIRED">Discovery required</option><option value="0_3_MONTHS">0–3 months</option><option value="3_6_MONTHS">3–6 months</option><option value="6_12_MONTHS">6–12 months</option><option value="12_PLUS_MONTHS">12+ months</option></select></label>
+            </div>
+            <label>Current systems<textarea name="currentSystems" maxLength="500" placeholder="ERP, MES, spreadsheets, or other current systems" /></label>
+            <label>Primary challenge<textarea name="primaryChallenge" maxLength="500" placeholder="Describe the operational challenge to review" /></label>
+            <label>Request context<textarea name="message" maxLength="1000" placeholder="Tell us what you want to review with RudrayamX." /></label>
+            <fieldset><legend>Interested modules</legend><label><input type="checkbox" name="interestedProducts" value="PACKAGING_MES" /> Production execution</label><label><input type="checkbox" name="interestedProducts" value="PRODUCTION_PLANNING" /> Planning</label><label><input type="checkbox" name="interestedProducts" value="INVENTORY_WAREHOUSE" /> Inventory</label><label><input type="checkbox" name="interestedProducts" value="QUALITY_CONTROL" /> Quality</label><label><input type="checkbox" name="interestedProducts" value="TRACEABILITY_GENEALOGY" /> Traceability</label><label><input type="checkbox" name="interestedProducts" value="MAINTENANCE" /> Maintenance</label><label><input type="checkbox" name="interestedProducts" value="ERP_INTEGRATION" /> Configured integration discovery</label></fieldset>
+            <input className="inbound-honeypot" name="website" tabIndex="-1" autoComplete="off" aria-hidden="true" />
+            <label className="inbound-check"><input type="checkbox" name="privacyAcknowledged" required /> I acknowledge the <a href="/privacy">privacy notice</a>.</label>
+            <label className="inbound-check"><input type="checkbox" name="consentToRespond" required /> I consent to RudrayamX responding to this inquiry.</label>
+            <label className="inbound-check"><input type="checkbox" name="marketingConsent" /> I separately agree to receive future marketing updates. This is optional.</label>
+            <button className="btn btn-primary btn-lg" type="submit" disabled={!INBOUND_API_ENABLED || submitting}>{submitting ? 'Submitting for review…' : 'Submit for human review'}</button>
+            {status && <p role="status" className="inbound-status">{status.ok ? 'Request received for review. No account, Client, Tenant, payment or automatic outreach was created.' : status.code === 'NETWORK_OUTCOME_UNCONFIRMED' ? 'We could not confirm the submission outcome. Please contact us before submitting again.' : status.code === 'PAYLOAD_REJECTED' ? 'Please remove unsupported content and try again.' : status.code === 'SPAM_REJECTED' ? 'The request could not be accepted.' : status.status === 429 ? 'Too many attempts. Please wait before trying again.' : status.code === 'CLIENT_SCOPE_REJECTED' ? 'This request could not be processed.' : 'Please review the required fields. Submission was not confirmed.'}</p>}
+            {!INBOUND_API_ENABLED && <p className="contact-note">Submission, persistence, Lead creation, CAPTCHA verification, analytics and outreach are disabled.</p>}
+          </form>
 
           <div className="contact-info">
             <div className="info-item">
@@ -111,7 +84,9 @@ const Contact = () => {
                 </svg>
               </div>
               <h4>Email</h4>
-              <p>contact@rudrayam.com</p>
+              <p>Use the reviewed Contact Sales / Request Demo form for inbound inquiries.</p>
+              <p><a href={mailto(COMPANY_COMMUNICATIONS.SALES, 'Manufacturing OS enquiry')}>{COMPANY_COMMUNICATIONS.SALES.email}</a></p>
+              <p>General: <a href={mailto(COMPANY_COMMUNICATIONS.PUBLIC_GENERAL)}>{COMPANY_COMMUNICATIONS.PUBLIC_GENERAL.email}</a></p>
             </div>
 
             <div className="info-item">
@@ -121,8 +96,8 @@ const Contact = () => {
                   <path d="M12 6v6l4 2"/>
                 </svg>
               </div>
-              <h4>Response Time</h4>
-              <p>24 hours typical</p>
+              <h4>Delivery approach</h4>
+              <p>Discovery, assessment, implementation, training and managed support</p>
             </div>
 
             <div className="info-item">
@@ -132,8 +107,8 @@ const Contact = () => {
                   <circle cx="12" cy="10" r="3"/>
                 </svg>
               </div>
-              <h4>Headquarters</h4>
-              <p>RudrayamX Private Limited</p>
+              <h4>Legal company</h4>
+              <p>RUDRAYAMX PRIVATE LIMITED</p>
             </div>
           </div>
         </div>

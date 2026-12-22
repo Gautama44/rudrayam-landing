@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {buildGrowthRouteInventory, classifySeoGrowthInput, createGrowthAttribution, GROWTH_EVENTS} from './growthLoop.js'
+
+test('growth inventory covers all 225 market cells without page duplication', () => { const inventory = buildGrowthRouteInventory(); assert.equal(inventory.industries.length, 15); assert.equal(inventory.countries.length, 15); assert.equal(inventory.marketCells.length, 225); assert.equal(new Set(inventory.marketCells).size, 225) })
+test('UTM attribution is deterministic and preserves lifecycle separation', () => { const input = {campaignId: 'c', variantId: 'v', channel: 'LINKEDIN', landingPage: '/solutions/india/packaging'}; assert.deepEqual(createGrowthAttribution(input), createGrowthAttribution(input)); assert.deepEqual(createGrowthAttribution(input), {...createGrowthAttribution(input), won: false, paid: false, goLive: false}) })
+test('SEO observations remain separate from recommendations and fake metrics', () => { const result = classifySeoGrowthInput({searchConsoleRows: [{query: 'packaging mes', impressions: 1}], ga4Rows: [], indexedUrls: [], sitemapUrls: []}); assert.equal(result.observed.searchConsoleRows[0].classification, 'OBSERVED'); assert.equal(result.recommendations.keywordClusters[0].classification, 'AI_RECOMMENDATION'); assert.equal(result.fabricatedMetrics, false); assert.equal(result.autoPublish, false); assert.equal(result.paidSpend, false) })
+test('growth event registry includes governed acquisition and CRM signals', () => { assert.deepEqual(GROWTH_EVENTS, ['landing_view', 'vertical_view', 'country_view', 'market_cell_view', 'pricing_interest', 'demo_request', 'contact_submit', 'qualified_lead', 'meeting_request']) })
